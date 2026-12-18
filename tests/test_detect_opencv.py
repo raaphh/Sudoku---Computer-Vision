@@ -26,7 +26,7 @@ def draw_grid(size: int = GRID_SIZE, seed: int = 0) -> np.ndarray:
     step = size / 9
     for i in range(10):
         thickness = 4 if i % 3 == 0 else 1
-        p = min(int(round(i * step)), size - 2)
+        p = min(round(i * step), size - 2)
         cv2.line(img, (p, 0), (p, size - 1), 0, thickness)
         cv2.line(img, (0, p), (size - 1, p), 0, thickness)
     for r in range(9):
@@ -66,6 +66,7 @@ def detector():
 
 # --- order_corners ---------------------------------------------------------------
 
+
 def test_order_corners_from_any_order():
     expected = np.array([[10, 10], [110, 20], [100, 120], [0, 100]], np.float32)
     for shuffled in ([2, 0, 3, 1], [3, 2, 1, 0], [1, 3, 0, 2]):
@@ -75,6 +76,7 @@ def test_order_corners_from_any_order():
 
 
 # --- détection -------------------------------------------------------------------
+
 
 def test_screenshot_grid(detector):
     corners = [[200, 150], [560, 150], [560, 510], [200, 510]]

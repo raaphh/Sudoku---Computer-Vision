@@ -40,6 +40,7 @@ def is_complete_solution(puzzle, solution) -> bool:
 
 # --- validateur ---------------------------------------------------------------
 
+
 def test_validate_ok():
     assert validate(EASY).is_valid
     assert validate(EMPTY).is_valid
@@ -69,6 +70,7 @@ def test_validate_bad_shape(bad):
 
 
 # --- solveur ------------------------------------------------------------------
+
 
 def test_solve_easy(solver):
     result = solver.solve(EASY)
@@ -111,6 +113,7 @@ def test_solver_does_not_modify_input(solver):
 
 # --- réparation des erreurs de lecture -------------------------------------
 
+
 def predictions_for(grid, overrides=None):
     """Prédictions « sûres » pour chaque case, sauf celles données dans overrides."""
     overrides = overrides or {}
@@ -134,7 +137,7 @@ def test_repair_fixes_misread_digit(solver):
 
     fixed = repair(read, predictions, solver)
     assert fixed is not None
-    grid, result, changes = fixed
+    _grid, result, changes = fixed
     assert changes == [(0, 0, 3, 5)]
     assert result.status == SolveStatus.SOLVED
     assert result.solution == EASY_SOLUTION

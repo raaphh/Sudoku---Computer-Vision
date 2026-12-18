@@ -5,10 +5,9 @@ La même image Docker tourne en local et sur le cloud : seul l'environnement cha
 
 import os
 from dataclasses import dataclass, field
-from typing import List
 
 
-def _list(value: str) -> List[str]:
+def _list(value: str) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
@@ -19,7 +18,7 @@ class Settings:
     # Taille maximale d'une image envoyée, en mégaoctets.
     max_upload_mb: float = field(default_factory=lambda: float(os.getenv("SUDOKU_MAX_UPLOAD_MB", "10")))
     # Origines autorisées à appeler l'API depuis un navigateur (le front Next.js).
-    cors_origins: List[str] = field(
+    cors_origins: list[str] = field(
         default_factory=lambda: _list(os.getenv("SUDOKU_CORS_ORIGINS", "http://localhost:3000"))
     )
 

@@ -22,7 +22,7 @@ def make_grid(seed: int = 0, fill: float = 0.4, size: int = SIZE):
     img = np.full((size, size), 255, np.uint8)
     step = size / 9
     for i in range(10):
-        p = min(int(round(i * step)), size - 2)
+        p = min(round(i * step), size - 2)
         thickness = 4 if i % 3 == 0 else 1
         cv2.line(img, (p, 0), (p, size - 1), 0, thickness)
         cv2.line(img, (0, p), (size - 1, p), 0, thickness)
@@ -105,7 +105,7 @@ def test_corners_in_any_order():
 
 
 def test_empty_grid():
-    grid, digits = make_grid(fill=0.0)
+    grid, _digits = make_grid(fill=0.0)
     result = rectify(grid, detection([[0, 0], [SIZE - 1, 0], [SIZE - 1, SIZE - 1], [0, SIZE - 1]]))
     assert all(result.empty)
 

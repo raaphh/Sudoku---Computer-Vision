@@ -15,7 +15,6 @@ Documentation interactive : http://localhost:8000/docs
 import logging
 import time
 from contextlib import asynccontextmanager
-from typing import Optional
 
 from fastapi import FastAPI, File, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -66,8 +65,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ERRORS = {400: {"model": ErrorResponse}, 413: {"model": ErrorResponse}, 422: {"model": ErrorResponse},
-          501: {"model": ErrorResponse}, 503: {"model": ErrorResponse}}
+ERRORS = {
+    400: {"model": ErrorResponse},
+    413: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+    501: {"model": ErrorResponse},
+    503: {"model": ErrorResponse},
+}
 
 
 # --- erreurs -------------------------------------------------------------------------
@@ -154,10 +158,10 @@ async def _read_image(file: UploadFile):
 @app.post("/solve", response_model=SolveResponse, responses=ERRORS)
 async def solve(
     file: UploadFile = File(description="Photo ou capture d'écran (jpg, png, webp, bmp)"),
-    detector: Optional[str] = Query(None, description="opencv | unet | yolo"),
-    classifier: Optional[str] = Query(None, description="cnn"),
-    solver: Optional[str] = Query(None, description="constraint_prop"),
-    use_repair: Optional[bool] = Query(None, description="Corriger les erreurs de lecture"),
+    detector: str | None = Query(None, description="opencv | unet | yolo"),
+    classifier: str | None = Query(None, description="cnn"),
+    solver: str | None = Query(None, description="constraint_prop"),
+    use_repair: bool | None = Query(None, description="Corriger les erreurs de lecture"),
     render: bool = Query(True, description="Renvoyer l'image avec la solution superposée"),
 ):
     loaded, error = await _read_image(file)
@@ -200,7 +204,8 @@ async def compare(file: UploadFile = File(description="Photo ou capture d'écran
                     detections = algo.detect(image)
                     item.latency_ms = (time.perf_counter() - start) * 1000
                 item.grids = [
-                    DetectedGrid(corners=d.corners.tolist(), confidence=float(d.confidence)) for d in detections
+                    DetectedGrid(corners=d.corners.tolist(), confidence=float(d.confidence))
+                    for d in detections
                 ]
             except Exception as exc:  # un détecteur en échec ne doit pas masquer les autres
                 item.available = isinstance(exc, SudokuCVError)

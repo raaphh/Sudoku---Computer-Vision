@@ -9,11 +9,9 @@ Branche : feature/solver
 
 from __future__ import annotations
 
-from typing import List, Set, Tuple
-
 from sudoku_cv.core.types import Grid, ValidationResult
 
-Cell = Tuple[int, int]
+Cell = tuple[int, int]
 
 
 def check_shape(grid: Grid) -> None:
@@ -30,7 +28,7 @@ def check_shape(grid: Grid) -> None:
                 raise ValueError(f"Valeur invalide dans la grille : {value!r} (attendu 0..9)")
 
 
-def _units() -> List[List[Cell]]:
+def _units() -> list[list[Cell]]:
     """Les 27 unités du Sudoku : 9 lignes, 9 colonnes, 9 carrés."""
     rows = [[(r, c) for c in range(9)] for r in range(9)]
     cols = [[(r, c) for r in range(9)] for c in range(9)]
@@ -49,7 +47,7 @@ def validate(grid: Grid) -> ValidationResult:
     """Vérifie la forme 9x9, les valeurs 0..9 et l'absence de doublons
     dans chaque ligne, colonne et carré 3x3. Renvoie les cases en conflit."""
     check_shape(grid)
-    conflicts: Set[Cell] = set()
+    conflicts: set[Cell] = set()
     for unit in UNITS:
         seen = {}
         for r, c in unit:
