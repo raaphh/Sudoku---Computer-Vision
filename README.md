@@ -60,4 +60,10 @@ TODO : commandes d'entraînement de chaque modèle et récupération des donnée
 
 ## Équipe
 
-TODO : noms et rôles.
+| Membre | Rôle |
+|---|---|
+| Pierre Connes | détection OpenCV, solveur, API, front |
+| Louis Hulot | segmentation sémantique (U-Net), dataset |
+| Raphael Sillegue | YOLO, CNN de reconnaissance des chiffres |
+
+Détails et parties encore à attribuer : [docs/architecture.md](docs/architecture.md#12-répartition).
