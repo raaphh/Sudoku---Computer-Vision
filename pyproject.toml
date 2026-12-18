@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sudoku-cv"
+version = "0.1.0"
+description = "Détection, lecture et résolution de grilles de Sudoku (projet Computer Vision Epitech)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# Entraînement et comparaison des modèles
+ml = ["torch", "torchvision", "ultralytics", "scikit-learn", "mlflow", "shap", "matplotlib", "jupyter"]
+# API d'inférence
+api = ["fastapi", "uvicorn[standard]", "python-multipart"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 110

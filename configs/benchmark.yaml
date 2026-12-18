@@ -1,0 +1,12 @@
+# Comparaison des algos : mêmes données de test, mêmes métriques.
+# Ajouter un algo = ajouter une ligne ici (une fois la classe enregistrée).
+test_split: data/splits/test.txt
+
+stages:
+  detection:
+    opencv: {}
+    unet: {weights: models/unet/best.pt}
+    yolo: {weights: models/yolo/best.pt}
+  recognition:
+    # Un seul CNN : évalué avec les mêmes métriques, séparées imprimé / manuscrit.
+    cnn: {weights: models/cnn/best.pt}

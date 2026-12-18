@@ -1,0 +1,20 @@
+# Algos utilisés par défaut par le pipeline et l'API.
+# Les noms disponibles sont ceux enregistrés dans les registres (GET /models).
+detector: opencv      # opencv | unet | yolo
+classifier: cnn       # un seul CNN (la comparaison porte sur la détection)
+solver: constraint_prop  # un seul solveur (la comparaison porte sur la vision)
+use_repair: true      # corriger les erreurs de lecture avec les 2e choix du classifieur
+
+# Paramètres propres à chaque algo (passés au constructeur).
+params:
+  opencv:
+    adaptive_block_size: 11
+    min_area_ratio: 0.02
+  unet:
+    weights: models/unet/best.pt
+    mask_threshold: 0.5
+  yolo:
+    weights: models/yolo/best.pt
+    conf_threshold: 0.5
+  cnn:
+    weights: models/cnn/best.pt
