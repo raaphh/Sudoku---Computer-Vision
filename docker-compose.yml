@@ -8,6 +8,9 @@ services:
       - "8000:8000"
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      SUDOKU_PIPELINE_CONFIG: pipeline.yaml       # algos par défaut + paramètres (configs/)
+      SUDOKU_MAX_UPLOAD_MB: "10"
+      SUDOKU_CORS_ORIGINS: http://localhost:3000  # le front Next.js
     depends_on:
       - mlflow
 
@@ -15,16 +18,17 @@ services:
     image: ghcr.io/mlflow/mlflow:latest
     command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
     ports:
-      - "5000:5000"
+      - "5001:5000"   # 5000 est pris par AirPlay sur macOS -> http://localhost:5001
     volumes:
       - ./mlruns:/mlflow
 
-  # À activer quand le projet Next.js existe (feature/frontend) :
-  # frontend:
-  #   build: ./frontend
-  #   ports:
-  #     - "3000:3000"
-  #   environment:
-  #     NEXT_PUBLIC_API_URL: http://localhost:8000
-  #   depends_on:
-  #     - api
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Adresse de l'API vue par le NAVIGATEUR (figée au build du front).
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api

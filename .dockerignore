@@ -1,0 +1,15 @@
+# Contexte de build de l'API (racine du repo) : ne pas envoyer le lourd ni l'inutile
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+frontend
+notebooks
+data
+mlruns
+docs
+tests
+*.egg-info

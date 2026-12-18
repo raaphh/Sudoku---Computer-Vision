@@ -123,7 +123,12 @@ class SudokuPipeline:
         overlay = None
         if render and results:
             with _timer(timings, "rendering"):
-                overlay = draw_solutions(image, results, rectified_grids)
+                try:
+                    overlay = draw_solutions(image, results, rectified_grids)
+                except NotImplementedError:
+                    # Superposition pas encore codée (feature/rendering) : on renvoie
+                    # quand même les grilles lues et résolues, sans image.
+                    overlay = None
 
         timings["total"] = sum(timings.values())
         return PipelineResult(
@@ -138,18 +143,23 @@ class SudokuPipeline:
         )
 
     def _solve(self, grid, predictions):
-        """Valide, résout, et tente une réparation des erreurs de lecture si besoin."""
+        """Valide, résout, et tente une réparation des erreurs de lecture si besoin.
+
+        La réparation n'intervient que si la grille est invalide ou sans solution :
+        une grille à plusieurs solutions est cohérente, et la « corriger » risquerait
+        de changer un chiffre bien lu.
+        """
         validation = validator.validate(grid)
         if validation.is_valid:
             result = self.solver.solve(grid)
-            if result.status == SolveStatus.SOLVED or not self.use_repair:
+            if result.status != SolveStatus.UNSOLVABLE or not self.use_repair:
                 return result, []
         else:
             result = SolveResult(SolveStatus.INVALID, conflicts=validation.conflicts)
             if not self.use_repair:
                 return result, []
 
-        repaired = ocr_repair.repair(predictions, self.solver)
+        repaired = ocr_repair.repair(grid, predictions, self.solver)
         if repaired is None:
             return result, []
         _, repaired_result, changed_cells = repaired
