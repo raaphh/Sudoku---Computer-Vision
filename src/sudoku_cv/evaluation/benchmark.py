@@ -14,24 +14,27 @@ from __future__ import annotations
 
 import argparse
 import time
-from typing import Any, Callable, Dict, Iterable, List, Tuple
+from collections.abc import Callable, Iterable
+from typing import Any
 
 from sudoku_cv.core.config import load_config
 from sudoku_cv.core.registry import CLASSIFIERS, DETECTORS, SOLVERS, Registry, load_all
 
-STAGES: Dict[str, Registry] = {
+STAGES: dict[str, Registry] = {
     "detection": DETECTORS,
     "recognition": CLASSIFIERS,
     "solver": SOLVERS,
 }
 
 # (entrée, vérité terrain) pour une étape. Fourni par sudoku_cv.data selon l'étape.
-Sample = Tuple[Any, Any]
+Sample = tuple[Any, Any]
 # Fonction qui transforme (prédictions, vérités) en un dict de métriques.
-MetricFn = Callable[[List[Any], List[Any]], Dict[str, float]]
+MetricFn = Callable[[list[Any], list[Any]], dict[str, float]]
 
 
-def run_algorithm(stage: str, name: str, params: Dict[str, Any], samples: Iterable[Sample]) -> Tuple[List[Any], List[Any], float]:
+def run_algorithm(
+    stage: str, name: str, params: dict[str, Any], samples: Iterable[Sample]
+) -> tuple[list[Any], list[Any], float]:
     """Fait tourner un algo sur tous les échantillons ; renvoie (prédictions, vérités, latence moyenne ms)."""
     # Chargement des poids AVANT le chronomètre : la latence ne mesure que l'inférence.
     algo = STAGES[stage].create(name, **params).load()
@@ -48,12 +51,14 @@ def run_algorithm(stage: str, name: str, params: Dict[str, Any], samples: Iterab
     return predictions, targets, mean_latency
 
 
-def benchmark(stage: str, algorithms: Dict[str, Dict[str, Any]], samples: List[Sample], metric_fn: MetricFn) -> Dict[str, Dict[str, float]]:
+def benchmark(
+    stage: str, algorithms: dict[str, dict[str, Any]], samples: list[Sample], metric_fn: MetricFn
+) -> dict[str, dict[str, float]]:
     """Compare tous les algos d'une étape et logge chacun comme un run MLflow."""
     import mlflow
 
     mlflow.set_experiment(f"benchmark-{stage}")
-    report: Dict[str, Dict[str, float]] = {}
+    report: dict[str, dict[str, float]] = {}
     for name, params in algorithms.items():
         with mlflow.start_run(run_name=name):
             mlflow.log_params({"algorithm": name, **params})

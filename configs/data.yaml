@@ -1,0 +1,31 @@
+# Préparation des données de détection (U-Net + YOLO) : `make data`.
+# Chemins relatifs à la racine du projet.
+seed: 42
+
+raw_dir: data/raw
+processed_dir: data/processed
+splits_dir: data/splits
+
+wichtounet:
+  # 202 photos de journaux, 4 coins annotés par grille (outlines_sorted.csv).
+  git_url: https://github.com/wichtounet/sudoku_dataset.git
+
+max_side: 768        # côté max des images enregistrées
+
+split:
+  # Split par GROUPE : toutes les photos d'un même puzzle (wichtounet : 202 photos pour
+  # seulement 79 puzzles) ou d'une même session de prise de vue restent ensemble.
+  test_ratio: 0.2
+  val_ratio: 0.15    # part du reste (hors test)
+
+synthetic:
+  # Images générées (captures d'écran, photos, plusieurs grilles, leurres). Train uniquement.
+  n_images: 400
+  canvas: [512, 900]
+  grids_per_image: [0, 1, 1, 1, 2, 2, 3, 4]   # tiré uniformément ; 0 = image sans grille
+
+unet:
+  img_size: 384
+  batch_size: 16
+  # Part d'images synthétiques par batch : 0 = réel seul, 0.5 = moitié-moitié, null = proportions brutes.
+  synthetic_share: 0.5

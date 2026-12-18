@@ -17,6 +17,7 @@ remplacer, les tester et les comparer sans toucher au reste du code.
    from sudoku_cv.core.interfaces import GridDetector
    from sudoku_cv.core.registry import DETECTORS
 
+
    @DETECTORS.register("hough")
    class HoughLinesDetector(GridDetector):
        def detect(self, image):
@@ -41,7 +42,7 @@ remplacer, les tester et les comparer sans toucher au reste du code.
    `SudokuPipeline.from_names(detector="hough", classifier="cnn", solver="constraint_prop")`
    ou via l'API : `POST /solve?detector=hough`.
 
-4. **Comparer** : `make benchmark`, puis ouvrir MLflow (http://localhost:5000),
+4. **Comparer** : `make benchmark`, puis ouvrir MLflow (http://localhost:5001),
    expérience `benchmark-detection`.
 
 ## Règles

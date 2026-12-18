@@ -18,8 +18,6 @@ Branche : feature/recog-cnn
 
 from __future__ import annotations
 
-from typing import List
-
 from sudoku_cv.core.interfaces import DigitClassifier
 from sudoku_cv.core.registry import CLASSIFIERS
 from sudoku_cv.core.types import CellPrediction, Image
@@ -33,5 +31,5 @@ class CNNClassifier(DigitClassifier):
     Charger les poids dans _load(), pas dans predict().
     """
 
-    def predict(self, cells: List[Image]) -> List[CellPrediction]:
+    def predict(self, cells: list[Image]) -> list[CellPrediction]:
         raise NotImplementedError("À implémenter sur feature/recog-cnn")
