@@ -1,4 +1,4 @@
-.PHONY: install test lint api benchmark mlflow up
+.PHONY: install test lint data api benchmark mlflow up
 
 install:            ## Installe le package + toutes les dépendances
 	pip install -e ".[ml,api,dev]"
@@ -8,6 +8,9 @@ test:               ## Lance les tests
 
 lint:
 	ruff check src api tests
+
+data:               ## Télécharge et prépare les données (masques U-Net, boîtes YOLO, splits)
+	python -m sudoku_cv.data.build
 
 api:                ## Lance l'API en local (hors Docker)
 	uvicorn api.app.main:app --reload --port 8000
