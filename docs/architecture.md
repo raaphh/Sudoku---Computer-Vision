@@ -170,7 +170,7 @@ en réponses HTTP claires et renvoie la latence de chaque étape (exigé par la 
 ## 10. Infrastructure
 
 - `docker compose up --build` lance l'**API** (`:8000`, doc Swagger sur `/docs`), **MLflow**
-  (`:5000`) et, une fois initialisé, le **front** (`:3000`).
+  (`:5001`) et, une fois initialisé, le **front** (`:3000`).
 - La config passe par des variables d'environnement : la même image pourra partir sur un cloud.
 - ❓ **La consigne exige un déploiement cloud** (« API … déployée sur un cloud », noté au barème).
   Proposition : local pendant le développement, déploiement de la même image avant la finale

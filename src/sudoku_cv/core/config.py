@@ -7,6 +7,7 @@ fonctionnent donc pareil depuis un notebook, un script, les tests ou Docker.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, Union
 
@@ -14,7 +15,12 @@ import yaml
 
 from .errors import ConfigError
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+# Racine du projet : déduite de l'emplacement du code (install en mode -e),
+# ou imposée par SUDOKU_PROJECT_ROOT quand le package est installé ailleurs
+# (dans Docker il est dans site-packages, alors que configs/ est dans /app).
+PROJECT_ROOT = Path(
+    os.environ.get("SUDOKU_PROJECT_ROOT") or Path(__file__).resolve().parents[3]
+).resolve()
 CONFIG_DIR = PROJECT_ROOT / "configs"
 
 # Clés dont la valeur est un chemin à résoudre depuis la racine du projet.

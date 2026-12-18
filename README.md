@@ -51,7 +51,7 @@ tests/
 python -m venv .venv && source .venv/bin/activate
 make install        # package + dépendances
 make test
-make up             # API (http://localhost:8000/docs) + MLflow (http://localhost:5000)
+make up             # API (http://localhost:8000/docs) + MLflow (http://localhost:5001) + front (http://localhost:3000)
 ```
 
 ## API
