@@ -24,8 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt pytest
-      - run: pytest || [ $? -eq 5 ] # no test present
+      - run: pip install -e ".[api,dev]"
+      - run: pytest
 
   docker:
     runs-on: ubuntu-latest
