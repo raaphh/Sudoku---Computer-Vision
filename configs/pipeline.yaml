@@ -7,9 +7,11 @@ use_repair: true      # corriger les erreurs de lecture avec les 2e choix du cla
 
 # Paramètres propres à chaque algo (passés au constructeur).
 params:
-  opencv:
+  opencv:                    # voir DEFAULTS dans detection/opencv_contours.py
     adaptive_block_size: 11
-    min_area_ratio: 0.02
+    adaptive_c: 2
+    min_area_ratio: 0.01
+    min_grid_score: 0.6
   unet:
     weights: models/unet/best.pt
     mask_threshold: 0.5

@@ -19,7 +19,7 @@ dependencies = [
 ml = ["torch", "torchvision", "ultralytics", "scikit-learn", "mlflow", "shap", "matplotlib", "jupyter"]
 # API d'inférence
 api = ["fastapi", "uvicorn[standard]", "python-multipart"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "httpx2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

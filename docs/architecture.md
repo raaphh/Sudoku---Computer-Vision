@@ -1,7 +1,7 @@
-# Architecture du projet : à valider en groupe
+# Architecture du projet
 
-> **Statut : proposition.** Rien n'est commité. Chaque point marqué ❓ est une décision
-> à confirmer ensemble avant de lancer les branches.
+> **Référence : la [note de cadrage](Note%20de%20Cadrage.pdf) fait foi** pour le groupe, les rôles
+> et le parcours utilisateur. Les points marqués ❓ restent à décider ensemble (récap en section 15).
 
 ## 1. Objectif
 
@@ -170,7 +170,7 @@ en réponses HTTP claires et renvoie la latence de chaque étape (exigé par la 
 ## 10. Infrastructure
 
 - `docker compose up --build` lance l'**API** (`:8000`, doc Swagger sur `/docs`), **MLflow**
-  (`:5000`) et, une fois initialisé, le **front** (`:3000`).
+  (`:5001`) et, une fois initialisé, le **front** (`:3000`).
 - La config passe par des variables d'environnement : la même image pourra partir sur un cloud.
 - ❓ **La consigne exige un déploiement cloud** (« API … déployée sur un cloud », noté au barème).
   Proposition : local pendant le développement, déploiement de la même image avant la finale
@@ -202,25 +202,40 @@ main        stable, démontrable, protégée ; un tag par jalon
 - **Chacun commite son propre travail** : l'historique sert à la notation.
 - Tags : `v0.1-cadrage`, `v1.0-intermediaire`, `v2.0-finale`.
 
-## 12. Répartition ❓
+## 12. Répartition
 
-| Personne | Détecteur | Plus une partie commune |
+D'après la note de cadrage :
+
+| Membre | Rôle | Branches |
 |---|---|---|
-| **P1** | OpenCV contours (la baseline, à finir en premier) | `core/`, rectification, solveur, superposition |
-| **P2** | U-Net | CNN des chiffres, explicabilité |
-| **P3** | YOLO | API, Docker, front Next.js |
+| **Pierre Connes** | détection OpenCV, solveur, API, front | `feature/detect-opencv`, `feature/solver`, `feature/api`, `feature/frontend` |
+| **Louis Hulot** | segmentation sémantique (U-Net), dataset | `feature/detect-unet`, `feature/data` |
+| **Raphael Sillegue** | YOLO, CNN de reconnaissance des chiffres | `feature/detect-yolo`, `feature/recog-cnn` |
+
+**❓ À attribuer** (absent de la note de cadrage) :
+
+| Partie | Branche | Remarque |
+|---|---|---|
+| Rectification (warp + 81 cases) | `feature/rectification` | **urgent** : tous les détecteurs et le CNN en dépendent |
+| Superposition de la solution | `feature/rendering` | exigée par la consigne (« superpose la solution ») |
+| Métriques, benchmark, MLflow | `feature/evaluation` | la comparaison des approches est notée |
+| Explicabilité (Grad-CAM / SHAP) | `feature/explainability` | notée ; logiquement avec le CNN |
+| Docker et déploiement | `feature/docker` | le déploiement cloud est noté |
+| Évolutions de `core/` | `feature/core` | `core/` est déjà fait ; toute modification est annoncée au groupe |
+
+Pierre porte déjà quatre parties : il vaut mieux répartir celles-ci entre Louis et Raphael.
 
 Tâches de tout le groupe : collecte et annotation des données, benchmark de bout en bout, slides.
 
-**Ordre de dépendance :** `core/` → rectification → (détecteurs ∥ CNN ∥ solveur) →
-superposition → API → front. En attendant, P3 peut monter l'API et le front avec de
+**Ordre de dépendance :** dataset + rectification → (détecteurs ∥ CNN ∥ solveur) →
+superposition → API → front. En attendant, l'API et le front peuvent avancer avec de
 fausses réponses qui respectent les types de `core/`.
 
 ## 13. Jalons
 
 | Date | Objectif |
 |---|---|
-| **18 déc.** | note de cadrage rendue ; architecture validée ; `core/` fusionné ; branches créées |
+| **18 déc.** ✅ | note de cadrage rendue ; squelette et `core/` sur `main` ; branches créées |
 | **15 janv.** (pitch 2 min) | dataset annoté et splitté ; OpenCV + un CNN + solveur fonctionnent de bout en bout en local |
 | **23 janv.** (soutenance intermédiaire) | baseline complète via l'API + front ; MLflow en place ; U-Net et YOLO en v1 |
 | **29 janv.** | les 3 détecteurs et le CNN entraînés ; 1er benchmark complet |
@@ -237,11 +252,11 @@ fausses réponses qui respectent les types de `core/`.
 
 ## 15. Décisions à valider ensemble
 
-1. Front en **Next.js** ?
+1. ~~Front~~ → **décidé : Next.js** (note de cadrage).
 2. Développement en **Docker local**, puis **déploiement cloud avant la finale** (exigé par la consigne) ?
 3. **Un seul solveur** (`constraint_prop`) ?
 4. ~~Architecture du CNN~~ → **décidé : LeNet-5** (modernisé, 10 classes dont « vide »).
-5. **Répartition P1 / P2 / P3** ci-dessus, avec les noms ?
+5. ~~Répartition~~ → **décidée** (note de cadrage) ; reste à attribuer les parties de la section 12.
 6. Outil d'annotation : **Label Studio** ou **Roboflow** ?
 7. **Python 3.10+** pour tout le monde (avec un venv), et **Git LFS** installé ?
 8. Le repo `raaphh/Sudoku---Computer-Vision` est-il bien **celui généré par Epitech** (la consigne l'exige) ?
