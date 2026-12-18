@@ -18,9 +18,7 @@ from .errors import ConfigError
 # Racine du projet : déduite de l'emplacement du code (install en mode -e),
 # ou imposée par SUDOKU_PROJECT_ROOT quand le package est installé ailleurs
 # (dans Docker il est dans site-packages, alors que configs/ est dans /app).
-PROJECT_ROOT = Path(
-    os.environ.get("SUDOKU_PROJECT_ROOT") or Path(__file__).resolve().parents[3]
-).resolve()
+PROJECT_ROOT = Path(os.environ.get("SUDOKU_PROJECT_ROOT") or Path(__file__).resolve().parents[3]).resolve()
 CONFIG_DIR = PROJECT_ROOT / "configs"
 
 # Clés dont la valeur est un chemin à résoudre depuis la racine du projet.

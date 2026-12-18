@@ -18,16 +18,18 @@ jobs:
       - run: ruff format --check .
 
   tests:
+    needs : lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt pytest
-      - run: pytest || [ $? -eq 5 ] # no test present
+      - run: pip install -e ".[api,dev]"
+      - run: pytest
 
   docker:
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

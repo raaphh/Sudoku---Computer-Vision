@@ -16,8 +16,6 @@ Branche : feature/solver
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from sudoku_cv.core.interfaces import SudokuSolver
 from sudoku_cv.core.registry import SOLVERS
 from sudoku_cv.core.types import Grid, SolveResult, SolveStatus
@@ -33,23 +31,23 @@ def _box(r: int, c: int) -> int:
     return (r // 3) * 3 + c // 3
 
 
-def _digits(mask: int) -> List[int]:
+def _digits(mask: int) -> list[int]:
     return [d for d in range(1, 10) if mask & _bit(d)]
 
 
 class _State:
     """Grille en cours + chiffres déjà utilisés par ligne, colonne et carré."""
 
-    __slots__ = ("values", "rows", "cols", "boxes")
+    __slots__ = ("boxes", "cols", "rows", "values")
 
-    def __init__(self, values: List[int], rows: List[int], cols: List[int], boxes: List[int]) -> None:
+    def __init__(self, values: list[int], rows: list[int], cols: list[int], boxes: list[int]) -> None:
         self.values = values  # 81 cases, ligne par ligne, 0 = vide
         self.rows = rows
         self.cols = cols
         self.boxes = boxes
 
     @classmethod
-    def from_grid(cls, grid: Grid) -> Optional["_State"]:
+    def from_grid(cls, grid: Grid) -> _State | None:
         """None si la grille de départ contient déjà un doublon."""
         state = cls([0] * 81, [0] * 9, [0] * 9, [0] * 9)
         for r in range(9):
@@ -59,7 +57,7 @@ class _State:
                     return None
         return state
 
-    def copy(self) -> "_State":
+    def copy(self) -> _State:
         return _State(self.values[:], self.rows[:], self.cols[:], self.boxes[:])
 
     def candidates(self, index: int) -> int:
@@ -89,7 +87,7 @@ class ConstraintPropagationSolver(SudokuSolver):
     def solve(self, grid: Grid) -> SolveResult:
         self._nodes = 0
         self._max_nodes = int(self.params.get("max_nodes", 200_000))
-        self._solutions: List[Grid] = []
+        self._solutions: list[Grid] = []
 
         state = _State.from_grid(grid)
         if state is not None:
@@ -115,7 +113,7 @@ class ConstraintPropagationSolver(SudokuSolver):
             if value:
                 continue
             mask = state.candidates(index)
-            count = bin(mask).count("1")
+            count = (mask).bit_count()
             if count < best_count:
                 best_index, best_mask, best_count = index, mask, count
                 if count == 2:

@@ -20,8 +20,6 @@ Branche : feature/detect-opencv
 
 from __future__ import annotations
 
-from typing import List, Tuple
-
 import cv2
 import numpy as np
 
@@ -53,7 +51,7 @@ class OpenCVContourDetector(GridDetector):
     def _load(self) -> None:
         self.cfg = {**DEFAULTS, **self.params}
 
-    def detect(self, image: Image) -> List[GridDetection]:
+    def detect(self, image: Image) -> list[GridDetection]:
         if not self.is_loaded:  # utilisable aussi sans passer par le pipeline
             self.load()
         gray = _to_gray(image)
@@ -64,8 +62,8 @@ class OpenCVContourDetector(GridDetector):
         binary = self._binarize(gray)
         candidates = self._quadrilaterals(binary)
 
-        detections: List[GridDetection] = []
-        accepted: List[np.ndarray] = []
+        detections: list[GridDetection] = []
+        accepted: list[np.ndarray] = []
         for corners in candidates:  # du plus grand au plus petit
             if any(_inside(corners, outer) for outer in accepted):
                 continue
@@ -73,7 +71,9 @@ class OpenCVContourDetector(GridDetector):
             if score < self.cfg["min_grid_score"]:
                 continue
             accepted.append(corners)
-            detections.append(GridDetection(corners=(corners / scale).astype(np.float32), confidence=float(score)))
+            detections.append(
+                GridDetection(corners=(corners / scale).astype(np.float32), confidence=float(score))
+            )
 
         return _reading_order(detections)
 
@@ -91,17 +91,19 @@ class OpenCVContourDetector(GridDetector):
         # Referme les petites coupures dans les traits de la grille.
         return cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
 
-    def _quadrilaterals(self, binary: np.ndarray) -> List[np.ndarray]:
+    def _quadrilaterals(self, binary: np.ndarray) -> list[np.ndarray]:
         """Quadrilatères convexes, assez grands et à peu près carrés, du plus grand au plus petit."""
         min_area = self.cfg["min_area_ratio"] * binary.shape[0] * binary.shape[1]
         contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
-        quads: List[Tuple[float, np.ndarray]] = []
+        quads: list[tuple[float, np.ndarray]] = []
         for contour in contours:
             area = cv2.contourArea(contour)
             if area < min_area:
                 continue
-            approx = cv2.approxPolyDP(contour, self.cfg["approx_epsilon"] * cv2.arcLength(contour, True), True)
+            approx = cv2.approxPolyDP(
+                contour, self.cfg["approx_epsilon"] * cv2.arcLength(contour, True), True
+            )
             if len(approx) != 4 or not cv2.isContourConvex(approx):
                 continue
             corners = order_corners(approx.reshape(4, 2))
@@ -129,14 +131,14 @@ def _to_gray(image: Image) -> np.ndarray:
     return gray
 
 
-def _reading_order(detections: List[GridDetection]) -> List[GridDetection]:
+def _reading_order(detections: list[GridDetection]) -> list[GridDetection]:
     """Trie les grilles dans l'ordre de lecture : par rangée, puis de gauche à droite.
 
     Deux grilles sont dans la même rangée si leurs centres sont à moins d'une
     demi-hauteur de grille l'un de l'autre (elles peuvent être un peu décalées).
     """
     remaining = sorted(detections, key=lambda d: float(d.corners[:, 1].mean()))
-    ordered: List[GridDetection] = []
+    ordered: list[GridDetection] = []
     while remaining:
         first = remaining[0]
         half_height = float(np.ptp(first.corners[:, 1])) / 2

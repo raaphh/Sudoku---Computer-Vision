@@ -5,8 +5,6 @@ Branche : feature/rectification
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 import cv2
 import numpy as np
 
@@ -55,11 +53,16 @@ def rectify(image: Image, detection: GridDetection, size: int = 450, cell_size: 
     step = size / 9
     block = int(step / 2) | 1  # voisinage du seuillage : environ une demi-case, impair
     binary = cv2.adaptiveThreshold(
-        cv2.GaussianBlur(warped, (3, 3), 0), 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, block, 7
+        cv2.GaussianBlur(warped, (3, 3), 0),
+        255,
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY_INV,
+        block,
+        7,
     )
 
-    cells: List[Image] = []
-    empty: List[bool] = []
+    cells: list[Image] = []
+    empty: list[bool] = []
     for r in range(9):
         for c in range(9):
             y0, y1 = round(r * step), round((r + 1) * step)
@@ -91,7 +94,7 @@ def extract_digit(
     margin: float = 0.1,
     min_area: float = 0.03,
     min_height: float = 0.3,
-) -> Optional[np.ndarray]:
+) -> np.ndarray | None:
     """Extrait le chiffre d'une case binaire (encre en blanc) ; None si la case est vide.
 
     margin      part de la case retirée sur chaque bord (traits de la grille)
@@ -99,7 +102,7 @@ def extract_digit(
     min_height  hauteur minimale du chiffre, en part de la case (élimine les points, tirets)
     """
     h, w = cell.shape
-    m = int(round(margin * min(h, w)))
+    m = round(margin * min(h, w))
     inner = np.ascontiguousarray(cell[m : h - m, m : w - m])
     ih, iw = inner.shape
     count, labels, stats, centroids = cv2.connectedComponentsWithStats(inner, connectivity=8)
@@ -124,12 +127,18 @@ def extract_digit(
     # Comme MNIST : le chiffre tient dans un carré de 20x20 (pour 28x28), proportions gardées…
     box = round(out_size * 20 / 28)
     scale = box / max(bw, bh)
-    resized = cv2.resize(digit, (max(1, round(bw * scale)), max(1, round(bh * scale))), interpolation=cv2.INTER_AREA)
+    resized = cv2.resize(
+        digit, (max(1, round(bw * scale)), max(1, round(bh * scale))), interpolation=cv2.INTER_AREA
+    )
 
     # … puis il est centré par son centre de masse.
     rh, rw = resized.shape
     moments = cv2.moments(resized)
-    cy, cx = (moments["m01"] / moments["m00"], moments["m10"] / moments["m00"]) if moments["m00"] else (rh / 2, rw / 2)
+    cy, cx = (
+        (moments["m01"] / moments["m00"], moments["m10"] / moments["m00"])
+        if moments["m00"]
+        else (rh / 2, rw / 2)
+    )
     top = int(np.clip(round(out_size / 2 - cy), 0, out_size - rh))
     left = int(np.clip(round(out_size / 2 - cx), 0, out_size - rw))
     out = np.zeros((out_size, out_size), np.uint8)

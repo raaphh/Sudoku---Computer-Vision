@@ -9,7 +9,6 @@ une erreur claire.
 import base64
 import logging
 import threading
-from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -22,17 +21,17 @@ from sudoku_cv.pipeline import SudokuPipeline
 
 logger = logging.getLogger("sudoku_api")
 
-KINDS: Dict[str, Registry] = {"detector": DETECTORS, "classifier": CLASSIFIERS, "solver": SOLVERS}
+KINDS: dict[str, Registry] = {"detector": DETECTORS, "classifier": CLASSIFIERS, "solver": SOLVERS}
 
 
 class Engine:
     def __init__(self, config_path: str) -> None:
         cfg = load_config(config_path)
         self.defaults = {kind: cfg[kind] for kind in KINDS}
-        self.params: Dict[str, dict] = cfg.get("params", {})
+        self.params: dict[str, dict] = cfg.get("params", {})
         self.use_repair: bool = cfg.get("use_repair", True)
         # kind -> nom -> (instance chargée ou None, message d'erreur ou None)
-        self.algorithms: Dict[str, Dict[str, Tuple[Optional[Algorithm], Optional[str]]]] = {}
+        self.algorithms: dict[str, dict[str, tuple[Algorithm | None, str | None]]] = {}
         # Les algos gardent un état pendant un appel (ex. compteurs du solveur) : on traite
         # une requête à la fois. Le travail est surtout du calcul CPU, le parallélisme
         # n'apporterait presque rien à cause du GIL.
@@ -50,13 +49,13 @@ class Engine:
                     logger.warning("%s '%s' indisponible : %s", kind, name, exc)
                     self.algorithms[kind][name] = (None, f"{type(exc).__name__}: {exc}")
 
-    def info(self, kind: str) -> List[dict]:
+    def info(self, kind: str) -> list[dict]:
         return [
             {"name": name, "available": algo is not None, "error": error}
             for name, (algo, error) in sorted(self.algorithms[kind].items())
         ]
 
-    def get(self, kind: str, name: Optional[str]) -> Algorithm:
+    def get(self, kind: str, name: str | None) -> Algorithm:
         name = name or self.defaults[kind]
         if name not in self.algorithms[kind]:
             raise AlgorithmNotFoundError(
@@ -69,10 +68,10 @@ class Engine:
 
     def pipeline(
         self,
-        detector: Optional[str],
-        classifier: Optional[str],
-        solver: Optional[str],
-        use_repair: Optional[bool],
+        detector: str | None,
+        classifier: str | None,
+        solver: str | None,
+        use_repair: bool | None,
     ) -> SudokuPipeline:
         return SudokuPipeline(
             self.get("detector", detector),

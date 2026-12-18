@@ -1,7 +1,5 @@
 """Tests de l'API (FastAPI TestClient : pas besoin de lancer le serveur)."""
 
-from typing import List
-
 import cv2
 import numpy as np
 import pytest
@@ -16,7 +14,7 @@ EASY = "530070000600195000098000060800060003400803001700020006060000280000419005
 EASY_SOLUTION = "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
 
 
-def grid(text: str) -> List[List[int]]:
+def grid(text: str) -> list[list[int]]:
     return [[int(ch) for ch in text[r * 9 : (r + 1) * 9]] for r in range(9)]
 
 
@@ -44,7 +42,7 @@ def sudoku_image() -> bytes:
     x0, y0, size = 200, 100, 360
     step = size / 9
     for i in range(10):
-        p = int(round(i * step))
+        p = round(i * step)
         thickness = 4 if i % 3 == 0 else 1
         cv2.line(canvas, (x0 + p, y0), (x0 + p, y0 + size), 0, thickness)
         cv2.line(canvas, (x0, y0 + p), (x0 + size, y0 + p), 0, thickness)
@@ -57,6 +55,7 @@ def upload(data: bytes, name: str = "grille.png"):
 
 
 # --- infos -------------------------------------------------------------------------------
+
 
 def test_health(client):
     response = client.get("/health")
@@ -74,6 +73,7 @@ def test_models(client):
 
 
 # --- /solve/grid ----------------------------------------------------------------------------
+
 
 def test_solve_grid(client):
     response = client.post("/solve/grid", json={"grid": grid(EASY)})
@@ -104,6 +104,7 @@ def test_solve_grid_unknown_solver(client):
 
 
 # --- /solve ---------------------------------------------------------------------------------
+
 
 def test_solve_without_file(client):
     assert client.post("/solve").status_code == 422
@@ -136,8 +137,14 @@ def test_solve_end_to_end_with_fake_classifier(client):
     g = data["grids"][0]
     assert g["status"] == "multiple_solutions"
     assert len(g["corners"]) == 4 and len(g["cell_confidences"]) == 9
-    assert {"decode", "detection", "rectification", "recognition", "solving", "total"} <= set(data["timings_ms"])
-    assert data["algorithms"] == {"detector": "opencv", "classifier": "test_all_empty", "solver": "constraint_prop"}
+    assert {"decode", "detection", "rectification", "recognition", "solving", "total"} <= set(
+        data["timings_ms"]
+    )
+    assert data["algorithms"] == {
+        "detector": "opencv",
+        "classifier": "test_all_empty",
+        "solver": "constraint_prop",
+    }
 
 
 def test_solve_unknown_detector(client):
@@ -146,6 +153,7 @@ def test_solve_unknown_detector(client):
 
 
 # --- /compare --------------------------------------------------------------------------------
+
 
 def test_compare(client):
     response = client.post("/compare", files=upload(sudoku_image()))

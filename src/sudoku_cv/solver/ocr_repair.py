@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import itertools
 import math
-from typing import List, Optional, Tuple
 
 from sudoku_cv.core.interfaces import SudokuSolver
 from sudoku_cv.core.types import CellPrediction, Grid, SolveResult, SolveStatus
@@ -24,24 +23,24 @@ from sudoku_cv.core.types import CellPrediction, Grid, SolveResult, SolveStatus
 from .validator import check_shape, validate
 
 # (ligne, colonne, ancien chiffre, nouveau chiffre)
-Change = Tuple[int, int, int, int]
+Change = tuple[int, int, int, int]
 
 _EPS = 1e-6
 
 
-def _alternatives(prediction: CellPrediction, current: int, max_alternatives: int) -> List[Tuple[int, float]]:
+def _alternatives(prediction: CellPrediction, current: int, max_alternatives: int) -> list[tuple[int, float]]:
     """Les choix suivants du classifieur pour une case, sans le chiffre actuel."""
     return [(d, p) for d, p in prediction.ranking if d != current][:max_alternatives]
 
 
 def repair(
     grid: Grid,
-    predictions: List[CellPrediction],
+    predictions: list[CellPrediction],
     solver: SudokuSolver,
     max_cells: int = 3,
     max_suspects: int = 8,
     max_alternatives: int = 2,
-) -> Optional[Tuple[Grid, SolveResult, List[Change]]]:
+) -> tuple[Grid, SolveResult, list[Change]] | None:
     """Cherche la correction la plus probable qui rend la grille valide et à solution unique.
 
     grid            grille lue (0 = vide), telle que construite par le pipeline
@@ -64,7 +63,7 @@ def repair(
     for k in range(1, max_cells + 1):
         # Toutes les corrections de k cases, triées de la plus probable à la moins probable.
         # Score = somme des log(p(nouveau) / p(actuel)) : plus il est haut, plus c'est crédible.
-        options: List[Tuple[float, List[Change]]] = []
+        options: list[tuple[float, list[Change]]] = []
         for cells in itertools.combinations(suspects, k):
             per_cell = []
             for r, c in cells:
