@@ -29,18 +29,40 @@ from .types import (
     ValidationResult,
 )
 
-__all__ = [
+__all__ = [  # noqa: RUF022
     # interfaces + registres
-    "Algorithm", "GridDetector", "DigitClassifier", "SudokuSolver",
-    "DETECTORS", "CLASSIFIERS", "SOLVERS", "load_all",
+    "Algorithm",
+    "GridDetector",
+    "DigitClassifier",
+    "SudokuSolver",
+    "DETECTORS",
+    "CLASSIFIERS",
+    "SOLVERS",
+    "load_all",
     # erreurs
-    "SudokuCVError", "InvalidImageError", "NoGridFoundError", "InvalidDetectionError",
-    "ModelNotLoadedError", "AlgorithmNotFoundError", "ConfigError",
+    "SudokuCVError",
+    "InvalidImageError",
+    "NoGridFoundError",
+    "InvalidDetectionError",
+    "ModelNotLoadedError",
+    "AlgorithmNotFoundError",
+    "ConfigError",
     # types du pipeline
-    "CellPrediction", "Grid", "GridDetection", "GridResult", "PipelineResult",
-    "RectifiedGrid", "SolveResult", "SolveStatus", "ValidationResult",
+    "CellPrediction",
+    "Grid",
+    "GridDetection",
+    "GridResult",
+    "PipelineResult",
+    "RectifiedGrid",
+    "SolveResult",
+    "SolveStatus",
+    "ValidationResult",
     # vérité terrain
-    "Condition", "GridAnnotation", "ImageAnnotation",
+    "Condition",
+    "GridAnnotation",
+    "ImageAnnotation",
     # outils
-    "check_corners", "set_seed", "to_jsonable",
+    "check_corners",
+    "set_seed",
+    "to_jsonable",
 ]

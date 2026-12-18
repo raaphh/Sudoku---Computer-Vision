@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
-from typing import Any, Callable, Dict, Generic, List, Type, TypeVar
+from collections.abc import Callable
+from typing import Any, Generic, TypeVar
 
 from .errors import AlgorithmNotFoundError
 from .interfaces import DigitClassifier, GridDetector, SudokuSolver
@@ -17,15 +18,15 @@ T = TypeVar("T")
 
 
 class Registry(Generic[T]):
-    def __init__(self, kind: str, base: Type[T]) -> None:
+    def __init__(self, kind: str, base: type[T]) -> None:
         self.kind = kind
         self.base = base
-        self._classes: Dict[str, Type[T]] = {}
+        self._classes: dict[str, type[T]] = {}
 
-    def register(self, name: str) -> Callable[[Type[T]], Type[T]]:
+    def register(self, name: str) -> Callable[[type[T]], type[T]]:
         """Décorateur : @DETECTORS.register("opencv")."""
 
-        def decorator(cls: Type[T]) -> Type[T]:
+        def decorator(cls: type[T]) -> type[T]:
             if not issubclass(cls, self.base):
                 raise TypeError(f"{cls.__name__} doit hériter de {self.base.__name__}")
             if name in self._classes:
@@ -41,7 +42,7 @@ class Registry(Generic[T]):
             raise AlgorithmNotFoundError(f"{self.kind} inconnu : '{name}'. Disponibles : {self.names()}")
         return self._classes[name](**params)
 
-    def names(self) -> List[str]:
+    def names(self) -> list[str]:
         return sorted(self._classes)
 
     def __contains__(self, name: str) -> bool:

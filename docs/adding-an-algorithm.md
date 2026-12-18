@@ -17,6 +17,7 @@ remplacer, les tester et les comparer sans toucher au reste du code.
    from sudoku_cv.core.interfaces import GridDetector
    from sudoku_cv.core.registry import DETECTORS
 
+
    @DETECTORS.register("hough")
    class HoughLinesDetector(GridDetector):
        def detect(self, image):

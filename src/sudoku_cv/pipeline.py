@@ -8,8 +8,9 @@ Les algos sont choisis par leur nom (config YAML ou paramètres de l'API) :
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any
 
 from sudoku_cv.core.config import load_config
 from sudoku_cv.core.errors import ModelNotLoadedError
@@ -47,10 +48,10 @@ class SudokuPipeline:
         detector: str,
         classifier: str,
         solver: str,
-        params: Optional[Dict[str, Dict[str, Any]]] = None,
+        params: dict[str, dict[str, Any]] | None = None,
         use_repair: bool = True,
         load: bool = True,
-    ) -> "SudokuPipeline":
+    ) -> SudokuPipeline:
         """Construit le pipeline à partir des noms enregistrés dans les registres.
 
         load=True charge tout de suite les poids des modèles (une seule fois).
@@ -67,14 +68,14 @@ class SudokuPipeline:
             pipeline.load()
         return pipeline
 
-    def load(self) -> "SudokuPipeline":
+    def load(self) -> SudokuPipeline:
         """Charge les poids de tous les algos du pipeline."""
         for algo in (self.detector, self.classifier, self.solver):
             algo.load()
         return self
 
     @classmethod
-    def from_config(cls, path: str = "pipeline.yaml") -> "SudokuPipeline":
+    def from_config(cls, path: str = "pipeline.yaml") -> SudokuPipeline:
         cfg = load_config(path)
         return cls.from_names(
             detector=cfg["detector"],
@@ -91,14 +92,14 @@ class SudokuPipeline:
             if not algo.is_loaded:
                 raise ModelNotLoadedError(f"'{algo.name}' n'est pas chargé : appeler pipeline.load()")
 
-        timings: Dict[str, float] = {}
+        timings: dict[str, float] = {}
 
         with _timer(timings, "detection"):
             detections = self.detector.detect(image)
         for detection in detections:
             check_corners(detection.corners, self.detector.name)
 
-        results: List[GridResult] = []
+        results: list[GridResult] = []
         rectified_grids = []
         for detection in detections:
             with _timer(timings, "rectification"):
@@ -166,7 +167,7 @@ class SudokuPipeline:
 
 
 @contextmanager
-def _timer(timings: Dict[str, float], key: str) -> Iterator[None]:
+def _timer(timings: dict[str, float], key: str) -> Iterator[None]:
     """Ajoute la durée du bloc (ms) à timings[key] (cumulé sur plusieurs grilles)."""
     start = time.perf_counter()
     try:

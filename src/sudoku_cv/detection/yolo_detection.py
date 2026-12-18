@@ -6,8 +6,6 @@ Entraînement : sudoku_cv/training/ (tracé dans MLflow), poids dans models/.
 
 from __future__ import annotations
 
-from typing import List
-
 from sudoku_cv.core.interfaces import GridDetector
 from sudoku_cv.core.registry import DETECTORS
 from sudoku_cv.core.types import GridDetection, Image
@@ -22,5 +20,5 @@ class YoloDetector(GridDetector):
     Remplir GridDetection.bbox.
     """
 
-    def detect(self, image: Image) -> List[GridDetection]:
+    def detect(self, image: Image) -> list[GridDetection]:
         raise NotImplementedError("À implémenter sur feature/detect-yolo")

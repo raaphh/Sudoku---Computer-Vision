@@ -8,7 +8,7 @@ abstraite, et décorer la classe avec le registre correspondant
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, List
+from typing import Any
 
 from .types import CellPrediction, Grid, GridDetection, Image, SolveResult
 
@@ -33,7 +33,7 @@ class Algorithm(ABC):
         self.params = params
         self._loaded = False
 
-    def load(self) -> "Algorithm":
+    def load(self) -> Algorithm:
         """Charge les ressources de l'algo (poids, modèle…). Sans effet si déjà fait."""
         if not self._loaded:
             self._load()
@@ -56,7 +56,7 @@ class GridDetector(Algorithm):
     """Trouve toutes les grilles d'une image et renvoie leurs 4 coins."""
 
     @abstractmethod
-    def detect(self, image: Image) -> List[GridDetection]:
+    def detect(self, image: Image) -> list[GridDetection]:
         """Renvoie une GridDetection par grille trouvée (liste vide si aucune).
 
         Les coins doivent être dans l'ordre : haut-gauche, haut-droit,
@@ -68,7 +68,7 @@ class DigitClassifier(Algorithm):
     """Lit le chiffre de chaque case."""
 
     @abstractmethod
-    def predict(self, cells: List[Image]) -> List[CellPrediction]:
+    def predict(self, cells: list[Image]) -> list[CellPrediction]:
         """Une prédiction par case, dans le même ordre. 0 = case vide."""
 
 
