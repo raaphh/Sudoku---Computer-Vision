@@ -8,7 +8,7 @@ fonctionnent donc pareil depuis un notebook, un script, les tests ou Docker.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, Union
+from typing import Any
 
 import yaml
 
@@ -22,7 +22,7 @@ PATH_KEYS = {"weights", "test_split"}
 PATH_SUFFIXES = ("_path", "_dir", "_file")
 
 
-def resolve_path(path: Union[str, Path]) -> Path:
+def resolve_path(path: str | Path) -> Path:
     """Chemin relatif -> chemin absolu depuis la racine du projet."""
     path = Path(path)
     return path if path.is_absolute() else PROJECT_ROOT / path
@@ -43,7 +43,7 @@ def _resolve_paths(node: Any) -> Any:
     return node
 
 
-def load_config(path: Union[str, Path], resolve_paths: bool = True) -> Dict[str, Any]:
+def load_config(path: str | Path, resolve_paths: bool = True) -> dict[str, Any]:
     """Charge un fichier YAML. Un nom seul (ex. "pipeline.yaml") est cherché dans configs/."""
     path = Path(path)
     if not path.is_absolute() and not path.exists():

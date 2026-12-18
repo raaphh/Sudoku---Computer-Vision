@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -22,7 +21,7 @@ NO_JSON = {"json": False}
 Image = np.ndarray
 
 # Grille 9x9 : 0 = case vide, 1..9 = chiffre.
-Grid = List[List[int]]
+Grid = list[list[int]]
 
 # 4 coins (x, y) en pixels dans l'image d'origine.
 # Ordre imposé : haut-gauche, haut-droit, bas-droit, bas-gauche.
@@ -36,9 +35,9 @@ class GridDetection:
     corners: Corners
     confidence: float = 1.0
     # Masque binaire optionnel (U-Net), même taille que l'image d'origine.
-    mask: Optional[np.ndarray] = field(default=None, metadata=NO_JSON)
+    mask: np.ndarray | None = field(default=None, metadata=NO_JSON)
     # Boîte englobante optionnelle (YOLO) : x1, y1, x2, y2.
-    bbox: Optional[Tuple[float, float, float, float]] = None
+    bbox: tuple[float, float, float, float] | None = None
 
 
 @dataclass
@@ -49,9 +48,9 @@ class RectifiedGrid:
     # Homographie image d'origine -> grille à plat (3x3). Son inverse sert à la superposition.
     homography: np.ndarray
     # 81 cases, ordre ligne par ligne, prêtes pour le classifieur.
-    cells: List[Image] = field(metadata=NO_JSON)
+    cells: list[Image] = field(metadata=NO_JSON)
     # True si la case est jugée vide sans passer par le classifieur.
-    empty: List[bool]
+    empty: list[bool]
 
 
 @dataclass
@@ -62,7 +61,7 @@ class CellPrediction:
     confidence: float
     # Classement complet (chiffre, probabilité), du plus probable au moins probable.
     # Utilisé par la réparation des erreurs de lecture.
-    ranking: List[Tuple[int, float]] = field(default_factory=list)
+    ranking: list[tuple[int, float]] = field(default_factory=list)
 
 
 class SolveStatus(str, Enum):
@@ -76,16 +75,16 @@ class SolveStatus(str, Enum):
 class ValidationResult:
     is_valid: bool
     # Cases en conflit (ligne, colonne), à surligner dans le front.
-    conflicts: List[Tuple[int, int]] = field(default_factory=list)
+    conflicts: list[tuple[int, int]] = field(default_factory=list)
 
 
 @dataclass
 class SolveResult:
     status: SolveStatus
-    solution: Optional[Grid] = None
-    conflicts: List[Tuple[int, int]] = field(default_factory=list)
+    solution: Grid | None = None
+    conflicts: list[tuple[int, int]] = field(default_factory=list)
     # Statistiques propres à l'algo (nœuds explorés, retours arrière…).
-    stats: Dict[str, float] = field(default_factory=dict)
+    stats: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -94,20 +93,20 @@ class GridResult:
 
     detection: GridDetection
     read_grid: Grid
-    predictions: List[CellPrediction]
+    predictions: list[CellPrediction]
     solve: SolveResult
     # Cases corrigées par la réparation : (ligne, colonne, ancien, nouveau).
-    repaired_cells: List[Tuple[int, int, int, int]] = field(default_factory=list)
+    repaired_cells: list[tuple[int, int, int, int]] = field(default_factory=list)
 
 
 @dataclass
 class PipelineResult:
-    grids: List[GridResult]
-    overlay: Optional[Image] = field(metadata=NO_JSON)
+    grids: list[GridResult]
+    overlay: Image | None = field(metadata=NO_JSON)
     # Latence de chaque étape en millisecondes.
-    timings_ms: Dict[str, float]
+    timings_ms: dict[str, float]
     # Algos utilisés pour ce résultat, ex. {"detector": "yolo", ...}.
-    algorithms: Dict[str, str]
+    algorithms: dict[str, str]
 
 
 # ---------------------------------------------------------------------------
@@ -131,9 +130,9 @@ class GridAnnotation:
     # 4 coins dans l'ordre haut-gauche, haut-droit, bas-droit, bas-gauche.
     corners: Corners
     # Chiffres présents dans la grille (0 = vide). None si pas encore annotés.
-    digits: Optional[Grid] = None
+    digits: Grid | None = None
     # Cases écrites à la main (ligne, colonne), pour séparer imprimé / manuscrit.
-    handwritten_cells: List[Tuple[int, int]] = field(default_factory=list)
+    handwritten_cells: list[tuple[int, int]] = field(default_factory=list)
 
 
 @dataclass
@@ -141,7 +140,7 @@ class ImageAnnotation:
     """Une image du dataset et toutes ses grilles annotées."""
 
     image_path: str
-    grids: List[GridAnnotation]
+    grids: list[GridAnnotation]
     condition: Condition
     # Identifie la source réelle (même page photographiée plusieurs fois = même source_id).
     # Le split train/val/test se fait PAR source_id pour éviter toute fuite.

@@ -31,6 +31,7 @@ SQUARE = np.array([[10, 10], [110, 10], [110, 110], [10, 110]], dtype=np.float32
 
 # --- vérification des coins -------------------------------------------------
 
+
 def test_corners_ok():
     check_corners(SQUARE)
     # grille en perspective, toujours convexe et bien ordonnée
@@ -53,6 +54,7 @@ def test_corners_ko(corners, message):
 
 
 # --- registre et cycle de vie ---------------------------------------------
+
 
 def test_unknown_algorithm():
     with pytest.raises(AlgorithmNotFoundError, match="Disponibles"):
@@ -87,6 +89,7 @@ def test_pipeline_refuses_unloaded_algos():
 
 # --- sérialisation ------------------------------------------------------------
 
+
 def test_to_jsonable_skips_images():
     detection = GridDetection(corners=SQUARE, confidence=np.float32(0.9), mask=np.ones((500, 500)))
     result = PipelineResult(
@@ -95,8 +98,14 @@ def test_to_jsonable_skips_images():
         timings_ms={"detection": 1.5},
         algorithms={"detector": "opencv"},
     )
-    data = to_jsonable({"detection": detection, "result": result, "status": SolveStatus.INVALID,
-                        "prediction": CellPrediction(7, 0.8, [(7, 0.8), (1, 0.15)])})
+    data = to_jsonable(
+        {
+            "detection": detection,
+            "result": result,
+            "status": SolveStatus.INVALID,
+            "prediction": CellPrediction(7, 0.8, [(7, 0.8), (1, 0.15)]),
+        }
+    )
     json.dumps(data)  # ne doit pas lever d'erreur
     assert "mask" not in data["detection"] and "overlay" not in data["result"]
     assert data["detection"]["corners"][1] == [110.0, 10.0]
@@ -104,6 +113,7 @@ def test_to_jsonable_skips_images():
 
 
 # --- config -------------------------------------------------------------------
+
 
 def test_config_paths_are_absolute():
     cfg = load_config("pipeline.yaml")
@@ -113,6 +123,7 @@ def test_config_paths_are_absolute():
 
 
 # --- graine ---------------------------------------------------------------------
+
 
 def test_set_seed_is_reproducible():
     set_seed(123)

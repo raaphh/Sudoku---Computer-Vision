@@ -5,8 +5,6 @@ Branche : feature/detect-opencv
 
 from __future__ import annotations
 
-from typing import List
-
 from sudoku_cv.core.interfaces import GridDetector
 from sudoku_cv.core.registry import DETECTORS
 from sudoku_cv.core.types import GridDetection, Image
@@ -21,5 +19,5 @@ class OpenCVContourDetector(GridDetector):
     Doit renvoyer TOUTES les grilles (pas seulement la plus grande).
     """
 
-    def detect(self, image: Image) -> List[GridDetection]:
+    def detect(self, image: Image) -> list[GridDetection]:
         raise NotImplementedError("À implémenter sur feature/detect-opencv")

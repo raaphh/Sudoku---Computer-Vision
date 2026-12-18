@@ -9,16 +9,14 @@ Branche : feature/solver
 
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
-
 from sudoku_cv.core.interfaces import SudokuSolver
 from sudoku_cv.core.types import CellPrediction, Grid, SolveResult
 
 
 def repair(
-    predictions: List[CellPrediction],
+    predictions: list[CellPrediction],
     solver: SudokuSolver,
     max_cells: int = 3,
-) -> Optional[Tuple[Grid, SolveResult, List[Tuple[int, int, int, int]]]]:
+) -> tuple[Grid, SolveResult, list[tuple[int, int, int, int]]] | None:
     """Renvoie (grille corrigée, résultat, cases corrigées) ou None si aucune correction ne marche."""
     raise NotImplementedError("À implémenter sur feature/solver")

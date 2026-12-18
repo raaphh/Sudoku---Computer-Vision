@@ -41,4 +41,6 @@ def check_corners(corners: Corners, detector: str = "?") -> None:
         raise InvalidDetectionError(f"{prefix}quadrilatère non convexe ou dégénéré")
 
     if int(np.argmin(pts.sum(axis=1))) != 0:
-        raise InvalidDetectionError(f"{prefix}le premier coin n'est pas le haut-gauche (utiliser order_corners)")
+        raise InvalidDetectionError(
+            f"{prefix}le premier coin n'est pas le haut-gauche (utiliser order_corners)"
+        )

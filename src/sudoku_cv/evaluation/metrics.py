@@ -15,14 +15,14 @@ Bout en bout (par grille) :
 
 from __future__ import annotations
 
-from typing import Dict, List
-
 from sudoku_cv.core.types import GridDetection
 
 
-def detection_metrics(predictions: List[List[GridDetection]], targets: List[List[GridDetection]], iou_threshold: float = 0.8) -> Dict[str, float]:
+def detection_metrics(
+    predictions: list[list[GridDetection]], targets: list[list[GridDetection]], iou_threshold: float = 0.8
+) -> dict[str, float]:
     raise NotImplementedError("À implémenter sur feature/evaluation")
 
 
-def recognition_metrics(predictions: List[int], targets: List[int]) -> Dict[str, float]:
+def recognition_metrics(predictions: list[int], targets: list[int]) -> dict[str, float]:
     raise NotImplementedError("À implémenter sur feature/evaluation")
