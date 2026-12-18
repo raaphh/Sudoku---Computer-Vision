@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Entraînement et comparaison des modèles
-ml = ["torch", "torchvision", "ultralytics", "scikit-learn", "mlflow", "shap", "matplotlib", "jupyter"]
+ml = ["torch", "torchvision", "albumentations>=2.0", "ultralytics", "scikit-learn", "mlflow", "shap", "matplotlib", "jupyter"]
 # API d'inférence
 api = ["fastapi", "uvicorn[standard]", "python-multipart"]
 dev = ["pytest", "ruff", "httpx2"]
