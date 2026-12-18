@@ -8,6 +8,9 @@ services:
       - "8000:8000"
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      SUDOKU_PIPELINE_CONFIG: pipeline.yaml       # algos par défaut + paramètres (configs/)
+      SUDOKU_MAX_UPLOAD_MB: "10"
+      SUDOKU_CORS_ORIGINS: http://localhost:3000  # le front Next.js
     depends_on:
       - mlflow
 
