@@ -54,6 +54,27 @@ make test
 make up             # API (http://localhost:8000/docs) + MLflow (http://localhost:5000)
 ```
 
+## API
+
+Documentation interactive : http://localhost:8000/docs (lancer avec `make api` ou `make up`).
+
+| Route | Rôle |
+|---|---|
+| `GET /health` | état de l'API |
+| `GET /models` | algos disponibles et ceux utilisés par défaut |
+| `POST /solve` | image → grilles lues, statut, solution, image superposée, latence par étape |
+| `POST /solve/grid` | grille 9×9 en JSON → solution (sans vision) |
+| `POST /compare` | image → résultat de chaque détecteur côte à côte |
+
+```bash
+curl -F "file=@grille.jpg" "http://localhost:8000/solve?detector=opencv"
+curl -H "Content-Type: application/json" -d '{"grid": [[5,3,0,0,7,0,0,0,0], ...]}' http://localhost:8000/solve/grid
+```
+
+Les erreurs ont toutes la forme `{"error": "...", "message": "..."}` : 400 image ou algo invalide,
+413 image trop lourde, 422 aucune grille trouvée, 501 étape pas encore codée, 503 modèle indisponible.
+Réglages par variables d'environnement : `SUDOKU_PIPELINE_CONFIG`, `SUDOKU_MAX_UPLOAD_MB`, `SUDOKU_CORS_ORIGINS`.
+
 ## Reproduire l'entraînement
 
 TODO : commandes d'entraînement de chaque modèle et récupération des données.

@@ -122,7 +122,12 @@ class SudokuPipeline:
         overlay = None
         if render and results:
             with _timer(timings, "rendering"):
-                overlay = draw_solutions(image, results, rectified_grids)
+                try:
+                    overlay = draw_solutions(image, results, rectified_grids)
+                except NotImplementedError:
+                    # Superposition pas encore codée (feature/rendering) : on renvoie
+                    # quand même les grilles lues et résolues, sans image.
+                    overlay = None
 
         timings["total"] = sum(timings.values())
         return PipelineResult(
