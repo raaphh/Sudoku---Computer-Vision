@@ -6,6 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+# Le package est installé dans site-packages : on lui indique où sont configs/ et models/
+ENV SUDOKU_PROJECT_ROOT=/app
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir ".[api]"
